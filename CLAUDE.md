@@ -56,6 +56,7 @@ Viewer:
 Owner:
 1. POST `/api/admin/login` with password (constant-time compare) → sets `owner_session` (HS256, 7 d absolute, SameSite=Strict).
 2. Middleware verifies on every `/admin/*` and `/api/admin/*` (except `/admin/login` itself).
+3. Every `/api/admin/*` handler except `login` also calls `requireOwner()` (`lib/auth/require-owner.ts`) before doing anything else.
 
 Rate limits (Postgres-backed sliding window in `rate_limit_attempts`):
 - viewer redeem: 10 / 60 s per IP

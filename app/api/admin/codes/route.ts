@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server';
+import { requireOwner } from '@/lib/auth/require-owner';
 import { supabaseServiceRole } from '@/lib/supabase/server';
 import { generateCode, groupCode } from '@/lib/codes/format';
 import { hashCode } from '@/lib/codes/hash';
 
 export async function GET() {
+  const denied = await requireOwner();
+  if (denied) return denied;
+
   const sb = supabaseServiceRole();
   const { data, error } = await sb
     .from('tt_viewer_codes')
@@ -14,6 +18,9 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const denied = await requireOwner();
+  if (denied) return denied;
+
   const body = await req.json().catch(() => ({}));
   const label = typeof body?.label === 'string' ? body.label.trim() : '';
   if (!label) return NextResponse.json({ error: 'label required' }, { status: 400 });
