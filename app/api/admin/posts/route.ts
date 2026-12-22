@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
+import { requireOwner } from '@/lib/auth/require-owner';
 import { processUpload } from '@/lib/photos/process';
 import { supabaseServiceRole } from '@/lib/supabase/server';
 import { ALLOWED_MIME, MAX_UPLOAD_BYTES, POSTS_BUCKET, SIGNED_URL_TTL_SEC } from '@/lib/constants';
@@ -7,6 +8,9 @@ import { ALLOWED_MIME, MAX_UPLOAD_BYTES, POSTS_BUCKET, SIGNED_URL_TTL_SEC } from
 export const runtime = 'nodejs';
 
 export async function GET() {
+  const denied = await requireOwner();
+  if (denied) return denied;
+
   const sb = supabaseServiceRole();
   const { data, error } = await sb
     .from('tt_posts')
@@ -31,6 +35,9 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const denied = await requireOwner();
+  if (denied) return denied;
+
   const form = await req.formData().catch(() => null);
   if (!form) return NextResponse.json({ error: 'Bad form data' }, { status: 400 });
 
